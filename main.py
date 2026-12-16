@@ -59,6 +59,37 @@ MAX_JOBS = max(1, env_int("MAX_JOBS", 2))
 AUTO_UPDATE_HOURS = env_float("AUTO_UPDATE_HOURS", 24)
 TMP_PREFIX = "vidnano_"
 
+# ============================================================================
+# কুকিজ বসানোর জায়গা: নিচের তিন কোটের (""") ভেতরের লেখা বদলে নতুন cookies.txt বসাবে।
+# সতর্কতা: এখানে কুকিজ থাকলে গিটহাব রিপোজিটরি অবশ্যই Private রাখবে।
+# রেন্ডারের Environment-এ COOKIES_TXT থাকলে ওটাই আগে ব্যবহার হবে।
+# ============================================================================
+EMBEDDED_COOKIES = """
+# Netscape HTTP Cookie File
+.youtube.com TRUE / TRUE 1812955799 __Secure-YNID CtoBCAUSjAEBrdpOCcqmdw-6ypVsZ0dY7aTW_szKMc6GrO7rwWMofEOTvOJYTw4Zk8cMwR6eViHl25XpdpTQAlf7N2P90xLzTynk3svwpKMGtAVO-nz5vojolXsQtKzI2qs7roIKQqHRj4MyxlgA0q-MFn_tJz7QCcpBZ13rG0xog-gGmUQcnI4DhaiUXbFK8GIm6SgFMkUBzx8w6ua9qAG5Cvwv_ejYs07pWEiWJDoF2AGAL0Hrhfu8Su22sUcpP_v_KKxxODHSTN9mUCwMEOvNBtZiOxeBg_9ptQs
+.youtube.com TRUE / TRUE 1797405600 GPS 1
+.youtube.com TRUE / TRUE 1812955960 VISITOR_INFO1_LIVE kc0QOaARTUU
+.youtube.com TRUE / TRUE 1812955960 VISITOR_PRIVACY_METADATA CgJVUxIEGgAgbQ%3D%3D
+.youtube.com TRUE / TRUE 1831963961 PREF tz=Asia.Dhaka
+.youtube.com TRUE / TRUE 1828939956 __Secure-1PSIDTS sidts-CjQBHe78gcu6GJO-MKbgnamhK8az39x334mNjGBrbgwVpBNtdeT1H1WBWNPBmLXcnQJt01dUEAA
+.youtube.com TRUE / TRUE 1828939956 __Secure-3PSIDTS sidts-CjQBHe78gcu6GJO-MKbgnamhK8az39x334mNjGBrbgwVpBNtdeT1H1WBWNPBmLXcnQJt01dUEAA
+.youtube.com TRUE / FALSE 1831963956 HSID AWt6QPDe78uKaEZQb
+.youtube.com TRUE / TRUE 1831963956 SSID AmJU4_vUV2uZddiVE
+.youtube.com TRUE / FALSE 1831963956 APISID xJxo00BWlCxfdZOX/AKretmh0b05mxvZSv
+.youtube.com TRUE / TRUE 1831963956 SAPISID gjk-iFtr_auBSDet/AvzGkMvbhBDkyVgYs
+.youtube.com TRUE / TRUE 1831963956 __Secure-1PAPISID gjk-iFtr_auBSDet/AvzGkMvbhBDkyVgYs
+.youtube.com TRUE / TRUE 1831963956 __Secure-3PAPISID gjk-iFtr_auBSDet/AvzGkMvbhBDkyVgYs
+.youtube.com TRUE / FALSE 1831963956 SID g.a000Fwm5Mj-t8CTQ2SwXX7W2czXp-J1-Xa5I9nMorZhz8Oe0iI1BwDsacwxgzarRDeP-odeZ2QACgYKAeUSARYSFQHGX2MiUr1rTSQQuyaCr_41sJLighoVAUF8yKoHwzvlPIQbxLtBWHeH18zK0076
+.youtube.com TRUE / TRUE 1831963956 __Secure-1PSID g.a000Fwm5Mj-t8CTQ2SwXX7W2czXp-J1-Xa5I9nMorZhz8Oe0iI1BM05E7yXcEoEJknyAaH7RIAACgYKAb8SARYSFQHGX2MiV8-TijNk7r3mDkTK48xFDRoVAUF8yKqYS-Bs2Ytrarlzp8JrGxjI0076
+.youtube.com TRUE / TRUE 1831963956 __Secure-3PSID g.a000Fwm5Mj-t8CTQ2SwXX7W2czXp-J1-Xa5I9nMorZhz8Oe0iI1BnIJet3f2twneT9-qLqpcgQACgYKATgSARYSFQHGX2MiakSXi0qHiV09XzDqUPWYsxoVAUF8yKpYNLcCllvhU-Kubomhpx9O0076
+.youtube.com TRUE / FALSE 1828939965 SIDCC APD_SKEeZJEyqw0DdEVvr_I14pEo1D0FeGzOij-hAYP_OkGVHgnBAaZH2qiib-Lwp20KNniEmw
+.youtube.com TRUE / TRUE 1828939965 __Secure-1PSIDCC APD_SKF70AGF7d1oz-OIMrrF6MC2juXQew1-I8yXbgJQnWgkBcR0DccVIg_XwaEjM-44V67-Uw
+.youtube.com TRUE / TRUE 1828939965 __Secure-3PSIDCC APD_SKGFkV2-zhvfS888hQaC8fjV19wU-mRqLQx4zzVRkQKzgkRY8Y-b_o5gmEDFLdObk57EMw
+.youtube.com TRUE / TRUE 1831963960 LOGIN_INFO AOBL9VMwRQIgF5L63VXB0Kbi-Gv381DwqZFOBMIwZrzrffTWso8MAKkCIQDvmgCUTjZl0t3DSvR6k5ZTREJ3m-9DmrzbL_IOnpaNig:QUM4OGxNWkZpRUE2RjQ3aEc1Nm85bUplR3BuNlQ2Q1BkWG1wUVBqUzZBdzcyeHdhN1Q3b1ZiLUkzaml6eEYwV3dWWnljZEtKUzBPZ21vSXpsMVJwUUJnWGFtdm14NWo0Z2tIZ01hUnlfUVdBR1lYWDhQZ1p4MHZSdnpDWkpaamZ5Nko3QlowZDRqVDJfT19BNTFZUDZpRUJlaVM5eEdFbDNR
+.youtube.com TRUE / TRUE 0 YSC cb1RUox31Fk
+"""
+# ============================================================================
+
 # venv-এর bin ফোল্ডার PATH-এ রাখা, যাতে পরে নামানো deno/ffmpeg জাতীয় টুল খুঁজে পাওয়া যায়
 _bin_dir = os.path.dirname(sys.executable)
 if _bin_dir not in os.environ.get("PATH", "").split(os.pathsep):
@@ -112,6 +143,40 @@ def has_ffmpeg() -> bool:
     return shutil.which("ffmpeg") is not None
 
 
+SECRET_COOKIE_FILE = "/etc/secrets/cookies.txt"  # রেন্ডারের Secret Files-এ cookies.txt নামে রাখলে এখান থেকে পড়বে
+
+
+def load_cookies_text() -> str:
+    """COOKIES_TXT (env) বা Secret File থেকে কুকিজ নিয়ে ঠিক ফরম্যাটে সাজায়।
+    ফোন থেকে পেস্ট করলে ট্যাব স্পেস হয়ে যায়, তাই ৭ ঘরের লাইনে আবার ট্যাব বসানো হয়।"""
+    raw = COOKIES_TXT
+    if not raw.strip():
+        raw = EMBEDDED_COOKIES
+    if not raw.strip():
+        try:
+            with open(SECRET_COOKIE_FILE, encoding="utf-8") as f:
+                raw = f.read()
+        except OSError:
+            return ""
+    if not raw.strip():
+        return ""
+    if "\n" not in raw.strip():
+        raw = raw.replace("\\n", "\n")
+    lines = []
+    for line in raw.replace("\r", "").split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#") and not line.startswith("#HttpOnly_"):
+            lines.append(line)
+            continue
+        parts = line.split()
+        lines.append("\t".join(parts) if len(parts) == 7 else line)
+    if not lines or not lines[0].startswith("# Netscape"):
+        lines.insert(0, "# Netscape HTTP Cookie File")
+    return "\n".join(lines) + "\n"
+
+
 def build_opts(audio: bool, workdir: str, for_download: bool) -> dict:
     ffmpeg = has_ffmpeg()
     h = MAX_HEIGHT
@@ -142,11 +207,11 @@ def build_opts(audio: bool, workdir: str, for_download: bool) -> dict:
         opts["postprocessors"] = [
             {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}
         ]
-    if COOKIES_TXT.strip():
+    cookies = load_cookies_text()
+    if cookies:
         cookie_path = os.path.join(workdir, "cookies.txt")
-        text = COOKIES_TXT if "\n" in COOKIES_TXT else COOKIES_TXT.replace("\\n", "\n")
         with open(cookie_path, "w", encoding="utf-8") as f:
-            f.write(text)
+            f.write(cookies)
         opts["cookiefile"] = cookie_path
     return opts
 
@@ -358,4 +423,4 @@ def download(url: str, key: str, audio: bool = False):
         media_type=media,
         filename=f"{title}.{ext}",
         background=BackgroundTask(shutil.rmtree, workdir, True),
-    )
+  )
