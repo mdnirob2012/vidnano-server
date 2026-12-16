@@ -95,6 +95,34 @@ _bin_dir = os.path.dirname(sys.executable)
 if _bin_dir not in os.environ.get("PATH", "").split(os.pathsep):
     os.environ["PATH"] = _bin_dir + os.pathsep + os.environ.get("PATH", "")
 
+
+
+def setup_bundled_ffmpeg() -> None:
+    """সিস্টেমে ffmpeg না থাকলে imageio-ffmpeg-এর সাথে আসা বাইনারি ব্যবহার করা হয়।"""
+    if shutil.which("ffmpeg"):
+        return
+    try:
+        import imageio_ffmpeg
+
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        try:
+            os.chmod(exe, 0o755)
+        except OSError:
+            pass
+        # নাম "ffbin_vn", কারণ "vidnano_" দিয়ে শুরু হলে পুরোনো ফাইল মোছার কাজে মুছে যেত
+        d = os.path.join(tempfile.gettempdir(), "ffbin_vn")
+        os.makedirs(d, exist_ok=True)
+        link = os.path.join(d, "ffmpeg")
+        if not os.path.exists(link):
+            os.symlink(exe, link)
+        os.environ["PATH"] = d + os.pathsep + os.environ.get("PATH", "")
+        log.info("বান্ডল করা ffmpeg চালু: %s", exe)
+    except Exception as e:  # noqa: BLE001
+        log.warning("ffmpeg চালু করা যায়নি: %s", e)
+
+
+setup_bundled_ffmpeg()
+
 _active = 0
 _active_lock = threading.Lock()
 
@@ -134,6 +162,8 @@ def friendly_error(e: Exception) -> str:
         return "ইউটিউব এই সার্ভারকে বট ভেবে আটকেছে। COOKIES_TXT দিলে বা অন্য সাইটের লিংকে চেষ্টা করলে হতে পারে।"
     if "private video" in low or "sign in" in low:
         return "ভিডিওটা প্রাইভেট বা লগইন লাগে।"
+    if "requested format is not available" in low:
+        return "এই ভিডিওর জন্য ফরম্যাট পাওয়া যায়নি। সার্ভার নতুন করে চালু হওয়ার পর আবার চেষ্টা করো, না হলে অন্য ভিডিওতে দেখো।"
     if "unsupported url" in low:
         return "এই লিংক সাপোর্ট করে না।"
     return msg[:300] or "অজানা সমস্যা"
@@ -183,7 +213,10 @@ def build_opts(audio: bool, workdir: str, for_download: bool) -> dict:
     if audio:
         fmt = "bestaudio[ext=m4a]/bestaudio/best"
     elif ffmpeg:
-        fmt = f"bv*[height<={h}]+ba/b[height<={h}]/bv*+ba/b"
+        fmt = (
+            f"bv*[height<={h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={h}]+ba/"
+            f"b[height<={h}]/bv*+ba/b"
+        )
     else:
         # ffmpeg ছাড়া: ভিডিও আর অডিও একসাথে থাকা ফরম্যাট
         fmt = f"b[ext=mp4][height<={h}]/b[height<={h}]/b[ext=mp4]/b"
@@ -423,4 +456,4 @@ def download(url: str, key: str, audio: bool = False):
         media_type=media,
         filename=f"{title}.{ext}",
         background=BackgroundTask(shutil.rmtree, workdir, True),
-  )
+      )
