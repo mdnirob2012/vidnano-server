@@ -456,4 +456,4 @@ def download(url: str, key: str, audio: bool = False):
         media_type=media,
         filename=f"{title}.{ext}",
         background=BackgroundTask(shutil.rmtree, workdir, True),
-      )
+    )
